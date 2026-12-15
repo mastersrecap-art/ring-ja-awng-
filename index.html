@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050509">
+<title>Ring Ja Awng – Myanmar movie recap generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><circle cx="14" cy="14" r="11" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M11.5 9.5l7 4.5-7 4.5z" fill="url(#g)"/></svg>
+    <span>Ring Ja Awng</span>
+  </div>
+  <button class="pill" id="creditPill" data-go="dashboard" aria-label="Open dashboard"></button>
+</header>
+
+<main>
+<p class="banner">Frontend preview. AI video analysis and Myanmar voices are not connected yet. Each feature is labeled.</p>
+
+<!-- CREATE -->
+<section class="view active" id="view-create">
+  <h1>Make a Myanmar movie recap</h1>
+
+  <article class="card">
+    <h2><span class="step">1</span>Choose your video <span class="tag ok">Works now</span></h2>
+    <p class="hint">The video stays on your phone. Nothing is uploaded.</p>
+    <label class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" accept="video/*" hidden>
+      <strong>Tap to pick a video</strong>
+      <span>MP4, MOV, WebM</span>
+    </label>
+    <div id="videoBox" hidden>
+      <video id="preview" controls playsinline></video>
+      <dl class="meta">
+        <div><dt>File</dt><dd id="mName">-</dd></div>
+        <div><dt>Size</dt><dd id="mSize">-</dd></div>
+        <div><dt>Length</dt><dd id="mLen">-</dd></div>
+        <div><dt>Resolution</dt><dd id="mRes">-</dd></div>
+      </dl>
+      <button class="btn ghost" id="removeVideo">Remove video</button>
+    </div>
+    <p class="hint">Uploading to a server <span class="tag need">Needs backend</span></p>
+  </article>
+
+  <article class="card">
+    <h2><span class="step">2</span>Pick a voice <span class="tag ai">Needs TTS engine</span></h2>
+    <p class="hint">Preview uses a Myanmar voice from your phone if one is installed.</p>
+    <div class="voices" id="voices">
+      <div class="voice" data-voice="tiha"><button class="vpick" aria-pressed="true">Tiha</button><button class="vplay" aria-label="Preview Tiha">Preview</button></div>
+      <div class="voice" data-voice="kopyanyar"><button class="vpick" aria-pressed="false">Ko Pya Nyar</button><button class="vplay" aria-label="Preview Ko Pya Nyar">Preview</button></div>
+      <div class="voice" data-voice="nilar"><button class="vpick" aria-pressed="false">Nilar</button><button class="vplay" aria-label="Preview Nilar">Preview</button></div>
+      <div class="voice" data-voice="miko"><button class="vpick" aria-pressed="false">Miko</button><button class="vplay" aria-label="Preview Miko">Preview</button></div>
+    </div>
+    <p class="callout" id="voiceNote" hidden></p>
+  </article>
+
+  <article class="card">
+    <h2><span class="step">3</span>Recap script <span class="tag ok">Typing works now</span></h2>
+    <textarea id="script" lang="my" rows="9" placeholder="Type or paste your Myanmar recap script here..."></textarea>
+    <p class="hint"><span id="count">0 characters, 0 lines</span></p>
+    <div class="row">
+      <button class="btn ghost" id="sampleBtn">Insert sample text</button>
+      <button class="btn ghost" id="aiBtn">Write with AI <span class="tag ai">Needs AI</span></button>
+    </div>
+    <p class="callout" id="scriptNote" hidden></p>
+  </article>
+
+  <article class="card">
+    <h2><span class="step">4</span>Analyze video <span class="tag demo">Demo only</span></h2>
+    <p class="hint">Costs 1 demo credit. Only the file check is real; other stages are a simulation.</p>
+    <button class="btn primary" id="runBtn">Run analysis demo</button>
+    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="meterFill"></div></div>
+    <ul class="stages" id="stages"></ul>
+    <p class="callout" id="runNote" hidden></p>
+  </article>
+
+  <article class="card">
+    <h2><span class="step">5</span>Download <span class="tag ok">Script and subtitles work</span></h2>
+    <ul class="dl">
+      <li><div><strong>Script</strong><span>.txt file</span></div><button class="btn small" id="dlTxt">Download</button></li>
+      <li><div><strong>Subtitles</strong><span>.srt file, timing is spread evenly over the video</span></div><button class="btn small" id="dlSrt">Download</button></li>
+      <li><div><strong>Voiceover audio</strong><span>Needs a TTS engine</span></div><button class="btn small" disabled>Locked</button></li>
+    </ul>
+  </article>
+</section>
+
+<!-- DASHBOARD -->
+<section class="view" id="view-dashboard">
+  <h1>Dashboard</h1>
+  <article class="card">
+    <p class="hint">Credit balance <span class="tag demo">Demo, saved on this phone</span></p>
+    <p class="big" id="creditBig">0</p>
+    <div class="row">
+      <button class="btn primary" id="addCredits">Add 5 demo credits</button>
+      <button class="btn ghost" id="resetDemo">Reset demo</button>
+    </div>
+    <p class="hint">Real credits and payments <span class="tag need">Needs backend</span></p>
+  </article>
+  <article class="card">
+    <h2>Your activity</h2>
+    <div class="stats">
+      <div><b id="sAnalysis">0</b><span>Analysis demos</span></div>
+      <div><b id="sTxt">0</b><span>Scripts saved</span></div>
+      <div><b id="sSrt">0</b><span>Subtitles saved</span></div>
+    </div>
+    <ul class="log" id="log"></ul>
+  </article>
+  <article class="card">
+    <h2>Account <span class="tag need">Needs backend</span></h2>
+    <p class="hint">You are using Ring Ja Awng as a guest. Sign-in, saved projects and cloud storage need a server and database.</p>
+    <button class="btn ghost" disabled>Sign in</button>
+  </article>
+</section>
+
+<!-- STATUS -->
+<section class="view" id="view-status">
+  <h1>What works</h1>
+  <article class="card">
+    <ul class="status">
+      <li><span class="tag ok">Works now</span><b>Video preview and file details</b>Runs in your browser.</li>
+      <li><span class="tag ok">Works now</span><b>Script editor, .txt and .srt export</b>Subtitle timing is an even split, not synced to scenes.</li>
+      <li><span class="tag demo">Demo</span><b>Credits and dashboard</b>Stored on this phone only.</li>
+      <li><span class="tag demo">Depends on phone</span><b>Voice preview</b>Plays only if your phone has a Myanmar voice. The four names are not real voices yet.</li>
+      <li><span class="tag need">Needs backend</span><b>Video upload, accounts, payments</b>Needs a server, storage and a database.</li>
+      <li><span class="tag ai">Needs AI engine</span><b>Scene and speech analysis</b>Needs a speech-to-text and video model running on a server.</li>
+      <li><span class="tag ai">Needs AI engine</span><b>Myanmar script writing</b>Needs a language model.</li>
+      <li><span class="tag ai">Needs TTS engine</span><b>Myanmar voiceover audio</b>Needs a text-to-speech engine for Burmese.</li>
+    </ul>
+  </article>
+</section>
+</main>
+
+<nav class="tabbar">
+  <button data-go="create" class="on">Create</button>
+  <button data-go="dashboard">Dashboard</button>
+  <button data-go="status">Status</button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
